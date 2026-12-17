@@ -1,47 +1,18 @@
+
 package core.basesyntax;
 
 import java.util.Objects;
 
 public class MyHashMap<K, V> implements MyMap<K, V> {
-    private static class Node<K, V> {
-        private K key;
-        private V value;
-        private Node<K, V> next;
-    }
-
     private static final int DEFAULT_CAPACITY = 16;
     private static final float LOAD_FACTOR = 0.75f;
+    private static final int GROWTH_FACTOR = 2;
 
     private Node<K, V>[] table;
     private int size;
 
     public MyHashMap() {
         table = (Node<K, V>[]) new Node[DEFAULT_CAPACITY];
-    }
-
-    private void resize() {
-        Node<K, V>[] newTable =
-                (Node<K, V>[]) new Node[table.length * 2];
-
-        for (int i = 0; i < table.length; i++) {
-            Node<K, V> current = table[i];
-
-            while (current != null) {
-                Node<K, V> next = current.next;
-
-                int hash = current.key == null
-                        ? 0 : current.key.hashCode();
-
-                int index = Math.floorMod(hash, newTable.length);
-
-                current.next = newTable[index];
-                newTable[index] = current;
-
-                current = next;
-            }
-        }
-
-        table = newTable;
     }
 
     @Override
@@ -100,5 +71,36 @@ public class MyHashMap<K, V> implements MyMap<K, V> {
     @Override
     public int getSize() {
         return size;
+    }
+
+    private void resize() {
+        Node<K, V>[] newTable =
+                (Node<K, V>[]) new Node[table.length * GROWTH_FACTOR];
+
+        for (int i = 0; i < table.length; i++) {
+            Node<K, V> current = table[i];
+
+            while (current != null) {
+                Node<K, V> next = current.next;
+
+                int hash = current.key == null
+                        ? 0 : current.key.hashCode();
+
+                int index = Math.floorMod(hash, newTable.length);
+
+                current.next = newTable[index];
+                newTable[index] = current;
+
+                current = next;
+            }
+        }
+
+        table = newTable;
+    }
+
+    private static class Node<K, V> {
+        private K key;
+        private V value;
+        private Node<K, V> next;
     }
 }
