@@ -33,9 +33,7 @@ public class MyHashMap<K, V> implements MyMap<K, V> {
             current = current.next;
         }
 
-        Node<K, V> newNode = new Node<>();
-        newNode.key = key;
-        newNode.value = value;
+        Node<K, V> newNode = new Node<>(key, value);
 
         if (previous == null) {
             table[index] = newNode;
@@ -77,8 +75,9 @@ public class MyHashMap<K, V> implements MyMap<K, V> {
         Node<K, V>[] newTable =
                 (Node<K, V>[]) new Node[table.length * GROWTH_FACTOR];
 
-        for (int i = 0; i < table.length; i++) {
-            Node<K, V> current = table[i];
+        for (int bucketIndex = 0; bucketIndex < table.length; bucketIndex++) {
+
+            Node<K, V> current = table[bucketIndex];
 
             while (current != null) {
                 Node<K, V> next = current.next;
@@ -102,5 +101,10 @@ public class MyHashMap<K, V> implements MyMap<K, V> {
         private K key;
         private V value;
         private Node<K, V> next;
+
+        private Node(K key, V value) {
+            this.key = key;
+            this.value = value;
+        }
     }
 }
